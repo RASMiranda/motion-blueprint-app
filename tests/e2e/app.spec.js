@@ -39,12 +39,46 @@ async function logAFullWorkout(page) {
 }
 
 test.describe('Motion Blueprint', () => {
-  test('home screen loads with both training plans', async ({ page }) => {
+  test('home screen loads with all three training plans', async ({ page }) => {
     await gotoAndSettle(page);
     await expect(page.locator('#screen-home')).toBeVisible();
     await expect(page.locator('.hero h1')).toContainText('Motion');
     await expect(page.locator('.plan-card', { hasText: 'Total Body Blueprint' })).toBeVisible();
     await expect(page.locator('.plan-card', { hasText: 'Upper / Lower Blueprint' })).toBeVisible();
+    await expect(page.locator('.plan-card', { hasText: 'Jump, Tendon & Hyrox (2-day)' })).toBeVisible();
+  });
+
+  test('2-day Jump, Tendon & Hyrox path: both days open and every exercise has a demo link', async ({ page }) => {
+    await gotoAndSettle(page);
+    await page.locator('.plan-card', { hasText: 'Jump, Tendon & Hyrox (2-day)' }).click();
+    const days = page.locator('#daylist-items .day-card');
+    await expect(days).toHaveCount(2);
+
+    for (let d = 0; d < 2; d++) {
+      await page.locator('#screen-daylist .back').click().catch(() => {});
+      if (!(await days.first().isVisible())) {
+        await gotoAndSettle(page);
+        await page.locator('.plan-card', { hasText: 'Jump, Tendon & Hyrox (2-day)' }).click();
+      }
+      await days.nth(d).click();
+      await expect(page.locator('#screen-workout')).toBeVisible();
+      for (let i = 0; i < 5; i++) {
+        const cards = page.locator('.exercise-card');
+        const n = await cards.count();
+        expect(n).toBeGreaterThan(0);
+        for (let c = 0; c < n; c++) {
+          const name = await cards.nth(c).locator('.ex-name').innerText();
+          // The only exercise without a demo is the cardio choice (treadmill/bike).
+          if (name.startsWith('400m Treadmill')) {
+            await expect(cards.nth(c).locator('.vt-main')).toContainText('No demo linked');
+          } else {
+            await expect(cards.nth(c).locator('a.ex-video-btn')).toHaveAttribute('href', /youtube\.com\/watch\?v=/);
+          }
+        }
+        if (i < 4) await page.locator('#workout-next').click();
+      }
+      await page.locator('.back').filter({ visible: true }).first().click().catch(() => {});
+    }
   });
 
   test('cancelling an in-progress workout discards it without logging', async ({ page }) => {

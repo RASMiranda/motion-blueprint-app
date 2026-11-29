@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.0 (2026-11-29)
+
+### New
+- ✅ **New 2-day path: Jump, Tendon & Hyrox** — Day A (lower body: pogo hops, countermovement jumps, squat, slow heavy calf raises, Hyrox leg press + farmer carry finisher) and Day B (upper body and trunk: plyo pushups, bench, row, carries and a Hyrox circuit). Pick it from the home screen alongside the 3-day and 4-day plans. Existing exercises and demo videos are reused; new exercises come with a demo link.
+
 ## v1.7.3 (2026-10-26)
 
 ### Fixed

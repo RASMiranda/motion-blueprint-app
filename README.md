@@ -4,7 +4,7 @@ An offline-first training app built around the Theory of Motion program by Jason
 
 ## What's inside
 
-- **Two training plans** — 3-Day Total Body or 4-Day Upper/Lower, pick your path
+- **Three training plans** — 3-Day Total Body, 4-Day Upper/Lower or 2-Day Jump, Tendon & Hyrox, pick your path
 - **Guided warm-ups** — the full 6-step flow (breathing → lower body → upper body → total body → prehab → core) for each training day
 - **Workout tracker** — log weight, reps, and RPE per set, with exercise-swap options built in (e.g. barbell vs. dumbbell)
 - **Rest timer** — tap to start, with a live countdown ring

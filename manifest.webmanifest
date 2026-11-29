@@ -2,7 +2,7 @@
   "id": "/motion-blueprint-app/",
   "name": "Motion Blueprint",
   "short_name": "Motion",
-  "description": "Offline-first training tracker for the Theory of Motion program — 3-Day Total Body and 4-Day Upper/Lower plans, guided warm-ups, RPE tracking, and full workout logging.",
+  "description": "Offline-first training tracker for the Theory of Motion program — 3-Day Total Body, 4-Day Upper/Lower and 2-Day Jump, Tendon & Hyrox plans, guided warm-ups, RPE tracking, and full workout logging.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
