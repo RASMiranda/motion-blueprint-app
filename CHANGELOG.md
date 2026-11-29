@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.1 (2026-11-29)
+
+### Improved
+- ✅ **Paths listed in order** — the home screen now shows the 2-day path first, then the 3-day and 4-day plans.
+
 ## v1.8.0 (2026-11-29)
 
 ### New
