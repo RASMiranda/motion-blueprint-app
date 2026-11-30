@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.3 (2026-11-30)
+
+### Fixed
+- ✅ **Day A stability ball tuck-up demo** — the Jump, Tendon & Hyrox C2 exercise was linked to a floor tuck-up video; it now shows a stability ball knee tuck demo.
+
 ## v1.8.2 (2026-11-30)
 
 ### Improved
