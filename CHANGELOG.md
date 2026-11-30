@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.2 (2026-11-30)
+
+### Improved
+- ✅ **Jump, Tendon & Hyrox — Day A updated** — the calf exercise (B2) is now a single-leg DB calf raise (straight knee, alternate with seated bent knee) for 3×8 each, and the hamstring partner to the RDL (C2) is now the stability ball tuck-up (3×10) for core and lower belly, with no overlap with the RDL. Rest is 60-75 s between the exercises of each pair. Day B is unchanged.
+
 ## v1.8.1 (2026-11-29)
 
 ### Improved
