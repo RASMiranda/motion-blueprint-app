@@ -555,7 +555,14 @@
     font-weight: 700;
     padding: 9px 6px;
     border-radius: 9px;
+    /* Long exercise names must not push the "Custom" tab off a ~360px
+       screen: tabs share the row (min-width:0) and clip with an ellipsis. */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  .option-toggle button:last-child { flex: 0 0 auto; min-width: 64px; }
   .option-toggle button.active {
     background: var(--blue);
     color: #fff;
@@ -1341,8 +1348,13 @@ const WARMUPS = {
 };
 
 // Each "exercise" has: name, options[{label,detail}], sets: [{f1,f2,...}], setFields (labels for inputs), rest (seconds)
-function ex(name, tag, options, reps, sets, rest, note){
-  return { name, tag, options, reps, sets, rest, note };
+// `rpe` is the recommended RPE target ("7", "7-8"). It is only set for
+// exercises whose `reps` text (or an option label) doesn't already carry a
+// "@ N RPE" target, so it never duplicates or contradicts an existing one.
+// It is display-only: logged RPE values live in state.setLog and are never
+// touched by it.
+function ex(name, tag, options, reps, sets, rest, note, rpe){
+  return { name, tag, options, reps, sets, rest, note, rpe: rpe || null };
 }
 
 // Each alternative in an exercise's options array is { l: label, w: "why
@@ -1359,7 +1371,7 @@ const PLANS = {
     days: [
       { id:"t1", label:"Day 1", name:"Squat Focus", sub:"Lower body emphasis", warmup:1, blocks:[
         { label:"A · Power Development", exercises:[
-          ex("Box Jumps / Squat Jumps","Power",[opt("Box Jumps"),opt("Squat Jumps (no box)","No elevated surface to jump onto? Use this instead.")],"5 reps",3,30,"Explosive — reset between reps."),
+          ex("Box Jumps / Squat Jumps","Power",[opt("Box Jumps"),opt("Squat Jumps (no box)","No elevated surface to jump onto? Use this instead.")],"5 reps",3,30,"Explosive — reset between reps.","5-6"),
         ]},
         { label:"B1 · Squat Variations ↔ B2 · Rear Delts (superset)", exercises:[
           ex("Barbell Back Squat / DB Goblet Squat","Squat",[opt("Barbell Back Squat"),opt("Dumbbell Goblet Squat","No barbell or squat rack? Use this instead.")],"8 reps @ 6-7 RPE",4,90,"High or low bar. Superset with B2."),
@@ -1374,13 +1386,13 @@ const PLANS = {
           ex("Tuck Up Series","Core",null,"8-10 reps @ 8-9 RPE",3,60,"Return to D1."),
         ]},
         { label:"E · Finisher — 4 rounds", exercises:[
-          ex("2KB/2DB Farmer Carry","Finisher",null,"30 seconds",4,0,"Then Tall Plank KB/DB Drag."),
-          ex("Tall Plank KB/DB Drag","Finisher",null,"30 seconds",4,30,"Then return to Farmer Carry."),
+          ex("2KB/2DB Farmer Carry","Finisher",null,"30 seconds",4,0,"Then Tall Plank KB/DB Drag.","7-8"),
+          ex("Tall Plank KB/DB Drag","Finisher",null,"30 seconds",4,30,"Then return to Farmer Carry.","7-8"),
         ]},
       ]},
       { id:"t2", label:"Day 2", name:"Bench Press Focus", sub:"Upper push & pull", warmup:2, blocks:[
         { label:"A · Power", exercises:[
-          ex("Plyo Pushup","Power",null,"5 reps",3,50,"Explosive off the ground."),
+          ex("Plyo Pushup","Power",null,"5 reps",3,50,"Explosive off the ground.","5-6"),
         ]},
         { label:"B1 · Bench Press ↔ B2 · Single-Leg Hip Dominant (superset)", exercises:[
           ex("Barbell Bench Press / 2DB Bench Press","Bench",[opt("Barbell Bench Press"),opt("2DB Bench Press","No barbell or bench setup? Use this instead.")],"8 reps @ 6-7 RPE",4,60,"Superset with B2."),
@@ -1404,18 +1416,18 @@ const PLANS = {
         ]},
         { label:"B1 · Deadlift ↔ B2 · Pushup (superset)", exercises:[
           ex("Barbell / Trap Bar / KB Deadlift","Deadlift",[opt("Barbell Deadlift"),opt("Trap Bar or Kettlebell Deadlift")],"5 reps @ 7 RPE",4,90,"Superset with B2."),
-          ex("Pushup Series","Pushup",null,"8 reps (pick your variation)",4,60,"Return to B1."),
+          ex("Pushup Series","Pushup",null,"8 reps (pick your variation)",4,60,"Return to B1.","7-8"),
         ]},
         { label:"C1 · Multi-Planar ↔ C2 · Pulling (superset)", exercises:[
           ex("Goblet Lateral Lunge","Multi-Planar",null,"8 reps/side @ 7-8 RPE",3,60,"Superset with C2."),
-          ex("Band Assisted Pull Up / Pull Up / Lat Pulldown","Pulling",[opt("Band Assisted Pull Up (AMRAP)"),opt("Pull Up (AMRAP)"),opt("Lat Pulldown Machine (10 @ 8 RPE)")],"AMRAP or 10 reps",3,60,"Return to C1."),
+          ex("Band Assisted Pull Up / Pull Up / Lat Pulldown","Pulling",[opt("Band Assisted Pull Up (AMRAP)"),opt("Pull Up (AMRAP)"),opt("Lat Pulldown Machine (10 @ 8 RPE)")],"AMRAP or 10 reps",3,60,"Return to C1.","8"),
         ]},
         { label:"D1 · Quads ↔ D2 · Anti-Rotation (superset)", exercises:[
           ex("Goblet Cyclist Squat","Quads",null,"15 reps @ 6-7 RPE",3,90,"Superset with D2."),
           ex("Standing Band/Cable Anti-Rotation Press","Core",null,"10 reps/side @ 7-8 RPE",3,60,"Return to D1."),
         ]},
         { label:"E · Finisher — KB/DB Chain", exercises:[
-          ex("KB/DB Chain: Clean → Push Press → OH Reverse Lunge → Squat → Swing","Finisher",null,"3 reps unbroken per side = 1 set",3,60,"3 total sets, 60s rest between."),
+          ex("KB/DB Chain: Clean → Push Press → OH Reverse Lunge → Squat → Swing","Finisher",null,"3 reps unbroken per side = 1 set",3,60,"3 total sets, 60s rest between.","7-8"),
         ]},
       ]},
     ]
@@ -1426,7 +1438,7 @@ const PLANS = {
     days: [
       { id:"u1", label:"Day 1", name:"Lower Body", sub:"Squat pattern", warmup:1, blocks:[
         { label:"A · Power", exercises:[
-          ex("Box Jumps / Squat Jumps","Power",[opt("Box Jumps"),opt("Squat Jumps (no box)","No elevated surface to jump onto? Use this instead.")],"5 reps",3,30,"Explosive — reset between reps."),
+          ex("Box Jumps / Squat Jumps","Power",[opt("Box Jumps"),opt("Squat Jumps (no box)","No elevated surface to jump onto? Use this instead.")],"5 reps",3,30,"Explosive — reset between reps.","5-6"),
         ]},
         { label:"B1 · Squat ↔ B2 · Abductors (superset)", exercises:[
           ex("Barbell Back Squat / DB Goblet Squat","Squat",[opt("Barbell Back Squat"),opt("Dumbbell Goblet Squat","No barbell or squat rack? Use this instead.")],"8 reps @ 6-7 RPE",4,90,"Superset with B2."),
@@ -1441,13 +1453,13 @@ const PLANS = {
           ex("Tuck Up Series","Core",null,"8-10 reps @ 8-9 RPE",3,60,"Return to D1."),
         ]},
         { label:"E · Finisher — 4 rounds", exercises:[
-          ex("2KB/2DB Farmer Carry","Finisher",null,"30 seconds",4,0,"Then Tall Plank KB/DB Drag."),
-          ex("Tall Plank KB/DB Drag","Finisher",null,"30 seconds",4,30,"Then return to Farmer Carry."),
+          ex("2KB/2DB Farmer Carry","Finisher",null,"30 seconds",4,0,"Then Tall Plank KB/DB Drag.","7-8"),
+          ex("Tall Plank KB/DB Drag","Finisher",null,"30 seconds",4,30,"Then return to Farmer Carry.","7-8"),
         ]},
       ]},
       { id:"u2", label:"Day 2", name:"Upper Body", sub:"Bench pattern", warmup:2, blocks:[
         { label:"A · Power", exercises:[
-          ex("Plyo Pushup","Power",null,"5 reps",3,50,"Explosive off the ground."),
+          ex("Plyo Pushup","Power",null,"5 reps",3,50,"Explosive off the ground.","5-6"),
         ]},
         { label:"B1 · Bench Press ↔ B2 · Rear Delts (superset)", exercises:[
           ex("Barbell Bench Press / 2DB Bench Press","Bench",[opt("Barbell Bench Press"),opt("2DB Bench Press","No barbell or bench setup? Use this instead.")],"8 reps @ 6-7 RPE",4,90,"Superset with B2."),
@@ -1482,7 +1494,7 @@ const PLANS = {
           ex("Standing Band/Cable Anti-Rotation Press","Core",null,"10 reps/side @ 7-8 RPE",3,60,"Return to D1."),
         ]},
         { label:"E · Finisher — KB/DB Chain", exercises:[
-          ex("KB/DB Chain: Clean → Push Press → OH Reverse Lunge → Squat → Swing","Finisher",null,"3 reps unbroken per side = 1 set",3,60,"3 total sets, 60s rest between."),
+          ex("KB/DB Chain: Clean → Push Press → OH Reverse Lunge → Squat → Swing","Finisher",null,"3 reps unbroken per side = 1 set",3,60,"3 total sets, 60s rest between.","7-8"),
         ]},
       ]},
       { id:"u4", label:"Day 4", name:"Upper Body", sub:"Pull pattern", warmup:4, blocks:[
@@ -1490,20 +1502,20 @@ const PLANS = {
           ex("Single Arm DB Push Press / Medicine Ball Slam","Power",[opt("Single Arm DB Push Press"),opt("Medicine Ball Floor Slam","Have a soft medicine ball? Use this instead.")],"5 reps/side or 8 reps @ 5-6 RPE",3,45,"Light and powerful."),
         ]},
         { label:"B1 · Pulling ↔ B2 · Pressing (superset)", exercises:[
-          ex("Band Assisted Pull Up / Pull Up / Lat Pulldown","Pulling",[opt("Band Assisted Pull Up (AMRAP)"),opt("Pull Up (AMRAP)"),opt("Lat Pulldown Machine (10 @ 8 RPE)")],"AMRAP or 10 reps",4,90,"Superset with B2."),
+          ex("Band Assisted Pull Up / Pull Up / Lat Pulldown","Pulling",[opt("Band Assisted Pull Up (AMRAP)"),opt("Pull Up (AMRAP)"),opt("Lat Pulldown Machine (10 @ 8 RPE)")],"AMRAP or 10 reps",4,90,"Superset with B2.","8"),
           ex("2DB Incline Bench Press","Pressing",null,"8 reps @ 7-8 RPE",4,60,"Return to B1."),
         ]},
         { label:"C1 · Hinge (Row) ↔ C2 · Pushup (superset)", exercises:[
           ex("Seated Cable Row / 2DB Bent Over Row","Row",[opt("Seated Cable Row (12 @ 8-9 RPE)"),opt("2DB Bent Over Row (10 @ 8 RPE)","No cable or band setup? Use this instead.")],"10-12 reps",3,60,"Superset with C2."),
-          ex("Pushup Series","Pushup",null,"8 reps (pick your variation)",3,60,"Return to C1."),
+          ex("Pushup Series","Pushup",null,"8 reps (pick your variation)",3,60,"Return to C1.","7-8"),
         ]},
         { label:"D1 · Delts ↔ D2 · Triceps (superset)", exercises:[
           ex("2DB Front Raise","Delts",null,"12 reps @ 8-9 RPE",3,60,"Superset with D2."),
           ex("2DB Lying Triceps Ext. / Band Low OH Triceps Ext.","Triceps",[opt("2DB Lying Triceps Extensions"),opt("Band/Cable Low Overhead Triceps Extension","Have a band or cable setup? Use this instead.")],"12 reps @ 8-9 RPE",3,60,"Return to D1."),
         ]},
         { label:"E · Finisher — 4 rounds", exercises:[
-          ex("2KB/2DB Thruster","Finisher",null,"20 seconds",4,0,"Then Front Plank."),
-          ex("Front Plank","Finisher",null,"20 seconds",4,20,"Then return to Thruster."),
+          ex("2KB/2DB Thruster","Finisher",null,"20 seconds",4,0,"Then Front Plank.","7-8"),
+          ex("Front Plank","Finisher",null,"20 seconds",4,20,"Then return to Thruster.","7-8"),
         ]},
       ]},
     ]
@@ -1514,47 +1526,47 @@ const PLANS = {
     days: [
       { id:"j1", label:"Day A", name:"Lower, Jump & Tendon", sub:"Lower body · ~60 min", warmup:1, blocks:[
         { label:"A · Power (first, fresh)", exercises:[
-          ex("Pogo Hops","Power",null,"10 reps",3,45,"Stiff ankles, minimal ground contact. Then Countermovement Jump."),
-          ex("Countermovement Jump","Power",null,"3 reps",4,90,"Full rest between sets — every rep maximal."),
+          ex("Pogo Hops","Power",null,"10 reps",3,45,"Stiff ankles, minimal ground contact. Then Countermovement Jump.","5-6"),
+          ex("Countermovement Jump","Power",null,"3 reps",4,90,"Full rest between sets — every rep maximal.","5-6"),
         ]},
         { label:"B1 · Squat ↔ B2 · Calves (superset)", exercises:[
           ex("Barbell Back Squat","Squat",null,"5 reps @ 7-8 RPE",4,75,"Rack or Smith machine. Superset with B2. Rest 60-75 s between B1 and B2."),
-          ex("Single-Leg DB Calf Raise (straight knee, alt. seated bent knee)","Calves",null,"8 reps each",3,60,"Straight knee; alternate sets with the seated bent-knee version. Rest 60-75 s, then return to B1."),
+          ex("Single-Leg DB Calf Raise (straight knee, alt. seated bent knee)","Calves",null,"8 reps each",3,60,"Straight knee; alternate sets with the seated bent-knee version. Rest 60-75 s, then return to B1.","8"),
         ]},
         { label:"C1 · Hinge ↔ C2 · Core (superset)", exercises:[
-          ex("BB Romanian Deadlift","Hinge",null,"6-8 reps",3,75,"Superset with C2. Rest 60-75 s between C1 and C2."),
-          ex("Stability Ball Tuck-Up","Core",null,"10 reps",3,60,"Stability ball tuck-up: core and lower belly. Rest 60-75 s, then return to C1."),
+          ex("BB Romanian Deadlift","Hinge",null,"6-8 reps",3,75,"Superset with C2. Rest 60-75 s between C1 and C2.","8"),
+          ex("Stability Ball Tuck-Up","Core",null,"10 reps",3,60,"Stability ball tuck-up: core and lower belly. Rest 60-75 s, then return to C1.","8"),
         ]},
         { label:"D1 · Single-Leg ↔ D2 · Adductors (superset)", exercises:[
-          ex("2DB Rear Foot Elevated Split Squat","Single-Leg",null,"8 reps/side",3,60,"DB Bulgarian split squat. Superset with D2. Rest 60-75 s between D1 and D2."),
-          ex("Copenhagen Plank (Short/Long Lever)","Adductors",[opt("Short Lever"),opt("Long Lever (more stress)","More stress on the adductor — a harder progression.")],"25s/side",3,60,"Rest 60-75 s, then return to D1."),
+          ex("2DB Rear Foot Elevated Split Squat","Single-Leg",null,"8 reps/side",3,60,"DB Bulgarian split squat. Superset with D2. Rest 60-75 s between D1 and D2.","7-8"),
+          ex("Copenhagen Plank (Short/Long Lever)","Adductors",[opt("Short Lever"),opt("Long Lever (more stress)","More stress on the adductor — a harder progression.")],"25s/side",3,60,"Rest 60-75 s, then return to D1.","7-8"),
         ]},
         { label:"E · Hyrox Finisher — 4 rounds", exercises:[
-          ex("Heavy Leg Press (sled-push style)","Finisher",null,"15 reps",4,0,"Heavy and fast, like a sled push. Then Farmer Carry."),
-          ex("2KB/2DB Farmer Carry","Finisher",null,"40m",4,90,"Then return to Leg Press."),
+          ex("Heavy Leg Press (sled-push style)","Finisher",null,"15 reps",4,0,"Heavy and fast, like a sled push. Then Farmer Carry.","7-8"),
+          ex("2KB/2DB Farmer Carry","Finisher",null,"40m",4,90,"Then return to Leg Press.","7-8"),
         ]},
       ]},
       { id:"j2", label:"Day B", name:"Upper, Trunk & Hyrox Engine", sub:"Upper body · ~60 min", warmup:2, blocks:[
         { label:"A · Power", exercises:[
-          ex("Plyo Pushup","Power",null,"5 reps",3,50,"Explosive off the ground."),
+          ex("Plyo Pushup","Power",null,"5 reps",3,50,"Explosive off the ground.","5-6"),
         ]},
         { label:"B1 · Bench Press ↔ B2 · Row (superset)", exercises:[
-          ex("Barbell Bench Press","Bench",null,"6 reps",4,90,"Superset with B2."),
-          ex("Barbell Row","Row",null,"8 reps",4,90,"Return to B1."),
+          ex("Barbell Bench Press","Bench",null,"6 reps",4,90,"Superset with B2.","6-7"),
+          ex("Barbell Row","Row",null,"8 reps",4,90,"Return to B1.","7-8"),
         ]},
         { label:"C1 · Overhead Press ↔ C2 · Pulldown (superset)", exercises:[
-          ex("1/2 Kneeling Single Arm Overhead Press","Overhead",null,"8 reps/side",3,60,"Half-kneeling DB overhead press. Superset with C2."),
-          ex("Lat Pulldown Machine","Pulling",null,"10 reps",3,60,"Return to C1."),
+          ex("1/2 Kneeling Single Arm Overhead Press","Overhead",null,"8 reps/side",3,60,"Half-kneeling DB overhead press. Superset with C2.","7"),
+          ex("Lat Pulldown Machine","Pulling",null,"10 reps",3,60,"Return to C1.","8"),
         ]},
         { label:"D1 · Carry ↔ D2 · Lower Abs (superset)", exercises:[
-          ex("Suitcase Carry","Core",null,"30m/side",3,60,"Obliques and \"love handles\". Superset with D2."),
-          ex("Bench Reverse Crunch","Core",null,"12 reps",3,60,"Lower belly. Return to D1."),
+          ex("Suitcase Carry","Core",null,"30m/side",3,60,"Obliques and \"love handles\". Superset with D2.","7-8"),
+          ex("Bench Reverse Crunch","Core",null,"12 reps",3,60,"Lower belly. Return to D1.","8"),
         ]},
         { label:"E · Hyrox Circuit — 4 rounds", exercises:[
-          ex("Plate Thruster","Finisher",null,"20 reps",4,0,"Then Burpee Broad Jumps."),
-          ex("Burpee Broad Jump","Finisher",null,"10 reps",4,0,"Then DB Walking Lunges."),
-          ex("DB Walking Lunge","Finisher",null,"40m",4,0,"Then Treadmill / Bike."),
-          ex("400m Treadmill Run / 12 cal Bike","Finisher",null,"400m or 12 cal",4,120,"Then rest before the next round."),
+          ex("Plate Thruster","Finisher",null,"20 reps",4,0,"Then Burpee Broad Jumps.","7-8"),
+          ex("Burpee Broad Jump","Finisher",null,"10 reps",4,0,"Then DB Walking Lunges.","7-8"),
+          ex("DB Walking Lunge","Finisher",null,"40m",4,0,"Then Treadmill / Bike.","7-8"),
+          ex("400m Treadmill Run / 12 cal Bike","Finisher",null,"400m or 12 cal",4,120,"Then rest before the next round.","7-8"),
         ]},
       ]},
     ]
@@ -2012,9 +2024,9 @@ function renderBlock(){
     const activeIdx = (!isCustom && typeof chosen === 'number') ? chosen : 0;
     const officialButtons = exc.options
       ? exc.options.map((o,oi)=>
-          `<button class="${(!isCustom && oi===activeIdx)?'active':''}" onclick="chooseOption('${id}',${oi})">${escapeHtml(o.l.split('(')[0].trim())}</button>`
+          `<button class="${(!isCustom && oi===activeIdx)?'active':''}" onclick="chooseOption('${id}',${oi})">${escapeHtml(SessionUtils.variantTabLabel(o.l, exc.name, oi))}</button>`
         ).join('')
-      : `<button class="${!isCustom?'active':''}" onclick="chooseOption('${id}',0)">${escapeHtml(exc.name.split('/')[0].trim())}</button>`;
+      : `<button class="${!isCustom?'active':''}" onclick="chooseOption('${id}',0)">${escapeHtml(SessionUtils.variantTabLabel(null, exc.name, 0))}</button>`;
     let optHtml = `<div class="option-toggle">` + officialButtons +
       `<button class="${isCustom?'active':''}" onclick="chooseOption('${id}','custom')">Custom</button>` +
       `</div>`;
@@ -2043,7 +2055,7 @@ function renderBlock(){
         <div class="set-idx">#${si+1}</div>
         <div class="fld"><span class="lbl">WT</span><input type="number" inputmode="decimal" value="${row.weight}" placeholder="—" onchange="updateSet('${id}',${si},'weight',this.value)"></div>
         <div class="fld"><span class="lbl">REPS</span><input type="number" inputmode="numeric" value="${row.reps}" placeholder="—" onchange="updateSet('${id}',${si},'reps',this.value)"></div>
-        <div class="fld"><span class="lbl">RPE</span><input type="number" inputmode="numeric" value="${row.rpe}" placeholder="—" min="1" max="10" onchange="updateSet('${id}',${si},'rpe',this.value)"></div>
+        <div class="fld"><span class="lbl">RPE</span><input type="number" inputmode="numeric" value="${row.rpe}" placeholder="${rpePlaceholder(exc)}" min="1" max="10" onchange="updateSet('${id}',${si},'rpe',this.value)"></div>
         <button class="check ${row.checked?'checked':''}" onclick="toggleSet('${id}',${si})">✓</button>
       `;
       setsWrap.appendChild(setRow);
@@ -2083,7 +2095,7 @@ function renderBlock(){
 
     card.innerHTML = `
       <div class="ex-name">${exc.name}</div>
-      <div class="ex-meta">${exc.reps}</div>
+      <div class="ex-meta">${exc.reps}${rpeSuffix(exc)}</div>
       ${optHtml}
     `;
     card.appendChild(mediaRow);
@@ -2307,6 +2319,16 @@ function chooseOption(id, idx){
   saveStateNow();
   renderBlock();
 }
+// Recommended RPE, shown where the program's own RPE targets are shown (the
+// exercise's meta line) and as the RPE input's placeholder. Placeholder only:
+// it is never written into setLog, so a logged RPE is never overwritten.
+function rpeSuffix(exc){
+  return exc.rpe && !/RPE/i.test(exc.reps) ? ` @ ${exc.rpe} RPE` : '';
+}
+function rpePlaceholder(exc){
+  return exc.rpe || '—';
+}
+
 function updateCustomExerciseName(id, val){
   state.customExerciseName[id] = val;
   saveStateNow();

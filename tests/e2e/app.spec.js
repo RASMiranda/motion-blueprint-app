@@ -829,3 +829,31 @@ test.describe('Motion Blueprint', () => {
     expect(await page.evaluate(() => state.setLog['t1_b0_e0'][0].weight)).toBe('55');
   });
 });
+
+test.describe('variant tabs on a narrow screen', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('1/2 Kneeling Single Arm Overhead Press tab shows its name, not "1", and Custom stays visible', async ({ page }) => {
+    await gotoAndSettle(page);
+    await page.locator('.plan-card', { hasText: 'Jump, Tendon' }).click();
+    await page.locator('#daylist-items .day-card').nth(1).click();
+    await expect(page.locator('#screen-workout')).toBeVisible();
+    await page.locator('#workout-next').click();
+    await page.locator('#workout-next').click();
+    const card = page.locator('.exercise-card', { hasText: '1/2 Kneeling Single Arm Overhead Press' }).first();
+    const tabs = card.locator('.option-toggle button');
+    await expect(tabs.first()).toHaveText('1/2 Kneeling Single Arm Overhead Press');
+    await expect(tabs.last()).toHaveText('Custom');
+    // Measure relative to the toggle (the block-change slide animation can
+    // still be offsetting the card), so this is independent of animation.
+    const fit = await card.locator('.option-toggle').evaluate(el => {
+      const t = el.getBoundingClientRect();
+      const c = el.querySelector('button:last-child').getBoundingClientRect();
+      return { toggleWidth: t.width, customVisible: c.left >= t.left && c.right <= t.right + 0.5 && c.width >= 60 };
+    });
+    expect(fit.customVisible).toBe(true);
+    expect(fit.toggleWidth).toBeLessThanOrEqual(360 - 2 * 18 + 0.5);
+    // Recommended RPE is shown next to the existing reps target.
+    await expect(card.locator('.ex-meta')).toContainText('@ 7 RPE');
+  });
+});
