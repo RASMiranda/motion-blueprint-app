@@ -844,8 +844,13 @@ test.describe('variant tabs on a narrow screen', () => {
     const tabs = card.locator('.option-toggle button');
     await expect(tabs.first()).toHaveText('1/2 Kneeling Single Arm Overhead Press');
     await expect(tabs.last()).toHaveText('Custom');
+    const metrics = await card.evaluate(c => {
+      const r = s => { const b = c.querySelector(s).getBoundingClientRect(); return [s, Math.round(b.left), Math.round(b.right)]; };
+      return JSON.stringify({ doc: document.documentElement.scrollWidth, card: [c.getBoundingClientRect().left, c.getBoundingClientRect().right],
+        items: [r('.option-toggle'), r('.option-toggle button:last-child'), r('.set-row'), r('.ex-media'), r('.set-row .fld:nth-child(4) input')] });
+    });
     const box = await tabs.last().boundingBox();
-    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    expect(box.x + box.width, metrics).toBeLessThanOrEqual(360);
     // Recommended RPE is shown next to the existing reps target.
     await expect(card.locator('.ex-meta')).toContainText('@ 7 RPE');
   });
