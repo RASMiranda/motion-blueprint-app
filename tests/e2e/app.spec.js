@@ -844,13 +844,15 @@ test.describe('variant tabs on a narrow screen', () => {
     const tabs = card.locator('.option-toggle button');
     await expect(tabs.first()).toHaveText('1/2 Kneeling Single Arm Overhead Press');
     await expect(tabs.last()).toHaveText('Custom');
-    const metrics = await card.evaluate(c => {
-      const r = s => { const b = c.querySelector(s).getBoundingClientRect(); return [s, Math.round(b.left), Math.round(b.right)]; };
-      return JSON.stringify({ doc: document.documentElement.scrollWidth, card: [c.getBoundingClientRect().left, c.getBoundingClientRect().right],
-        items: [r('.option-toggle'), r('.option-toggle button:last-child'), r('.set-row'), r('.ex-media'), r('.set-row .fld:nth-child(4) input')] });
+    // Measure relative to the toggle (the block-change slide animation can
+    // still be offsetting the card), so this is independent of animation.
+    const fit = await card.locator('.option-toggle').evaluate(el => {
+      const t = el.getBoundingClientRect();
+      const c = el.querySelector('button:last-child').getBoundingClientRect();
+      return { toggleWidth: t.width, customVisible: c.left >= t.left && c.right <= t.right + 0.5 && c.width >= 60 };
     });
-    const box = await tabs.last().boundingBox();
-    expect(box.x + box.width, metrics).toBeLessThanOrEqual(360);
+    expect(fit.customVisible).toBe(true);
+    expect(fit.toggleWidth).toBeLessThanOrEqual(360 - 2 * 18 + 0.5);
     // Recommended RPE is shown next to the existing reps target.
     await expect(card.locator('.ex-meta')).toContainText('@ 7 RPE');
   });
