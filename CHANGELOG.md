@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.4 (2026-12-04)
+
+### Fixed
+- ✅ **Exercise tab names** — the tab above the demo for exercises without alternatives (e.g. "1/2 Kneeling Single Arm Overhead Press") showed just "1" because the name was cut at the "/". It now shows the full exercise name, truncated cleanly on small screens so "Custom" stays visible.
+
+### Improved
+- ✅ **Recommended RPE on every exercise** — 34 exercises that had no RPE target now show one (power 5-6, main lifts 6-7, single-leg and carries 7-8, finishers 7-8), in the exercise details and as the RPE field hint. Your logged RPE values are never changed.
+
 ## v1.8.3 (2026-11-30)
 
 ### Fixed
