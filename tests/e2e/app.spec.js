@@ -829,3 +829,24 @@ test.describe('Motion Blueprint', () => {
     expect(await page.evaluate(() => state.setLog['t1_b0_e0'][0].weight)).toBe('55');
   });
 });
+
+test.describe('variant tabs on a narrow screen', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('1/2 Kneeling Single Arm Overhead Press tab shows its name, not "1", and Custom stays visible', async ({ page }) => {
+    await gotoAndSettle(page);
+    await page.locator('.plan-card', { hasText: 'Jump, Tendon' }).click();
+    await page.locator('#daylist-items .day-card').nth(1).click();
+    await expect(page.locator('#screen-workout')).toBeVisible();
+    await page.locator('#workout-next').click();
+    await page.locator('#workout-next').click();
+    const card = page.locator('.exercise-card', { hasText: '1/2 Kneeling Single Arm Overhead Press' }).first();
+    const tabs = card.locator('.option-toggle button');
+    await expect(tabs.first()).toHaveText('1/2 Kneeling Single Arm Overhead Press');
+    await expect(tabs.last()).toHaveText('Custom');
+    const box = await tabs.last().boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    // Recommended RPE is shown next to the existing reps target.
+    await expect(card.locator('.ex-meta')).toContainText('@ 7 RPE');
+  });
+});

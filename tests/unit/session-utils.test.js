@@ -218,3 +218,19 @@ test('resolvePriorChoice', async (t) => {
     assert.equal(SessionUtils.resolvePriorChoice({ name: '' }, names, 'A'), null);
   });
 });
+
+test('variantTabLabel', async (t) => {
+  await t.test('uses the variant name, dropping "(...)" detail', () => {
+    assert.equal(SessionUtils.variantTabLabel('Pull Up (AMRAP)', 'Pulling', 1), 'Pull Up');
+  });
+  await t.test('falls back to the exercise name, never splitting on "/"', () => {
+    assert.equal(
+      SessionUtils.variantTabLabel(null, '1/2 Kneeling Single Arm Overhead Press', 0),
+      '1/2 Kneeling Single Arm Overhead Press');
+    assert.equal(SessionUtils.variantTabLabel('', '2KB/2DB Thruster', 0), '2KB/2DB Thruster');
+  });
+  await t.test('uses an index only when there is no name at all', () => {
+    assert.equal(SessionUtils.variantTabLabel(undefined, '', 0), 'Option 1');
+    assert.equal(SessionUtils.variantTabLabel(undefined, undefined, 2), 'Option 3');
+  });
+});

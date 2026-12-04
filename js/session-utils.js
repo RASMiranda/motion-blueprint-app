@@ -135,7 +135,18 @@
     return null;
   }
 
+  // Label for one tab in an exercise's variant selector. Uses the variant's
+  // own name (minus any "(...)" detail); when a variant has no name, falls
+  // back to the exercise name; only when both are missing uses a numbered
+  // "Option N". The name is never split on "/": that turned
+  // "1/2 Kneeling Single Arm Overhead Press" into the tab "1".
+  function variantTabLabel(variantLabel, exerciseName, index) {
+    const clean = (s) => (typeof s === 'string' ? s.split('(')[0].trim() : '');
+    return clean(variantLabel) || clean(exerciseName) || `Option ${(index || 0) + 1}`;
+  }
+
   return {
+    variantTabLabel,
     EXPORT_FORMAT_VERSION,
     generateSessionId,
     buildExportPayload,
