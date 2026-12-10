@@ -234,3 +234,9 @@ test('variantTabLabel', async (t) => {
     assert.equal(SessionUtils.variantTabLabel(undefined, undefined, 2), 'Option 3');
   });
 });
+
+test('history logged under the old 45-degree/sled leg press name still maps to Leg Press', () => {
+  const last = { exercises: [{ name: 'Heavy Leg Press (sled-push style)', blockLabel: 'E · Hyrox Finisher — 4 rounds', sets: [{ weight: '100' }] }] };
+  assert.deepEqual(SessionUtils.findPriorSets(last, 0, 'Leg Press'), [{ weight: '100' }]);
+  assert.deepEqual(SessionUtils.resolvePriorChoice(last.exercises[0], ['Leg Press', 'Single-leg Leg Press', 'DB Bulgarian Split Squat'], 'x'), { choice: 0 });
+});

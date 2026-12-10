@@ -91,6 +91,15 @@
     return { merged, added, skipped };
   }
 
+  // Exercises that were renamed: logged name -> current name. Logged history
+  // is never rewritten, so lookups map old names to the current one.
+  const RENAMED_EXERCISES = {
+    'Heavy Leg Press (sled-push style)': 'Leg Press'
+  };
+  function canonicalExerciseName(name) {
+    return Object.prototype.hasOwnProperty.call(RENAMED_EXERCISES, name) ? RENAMED_EXERCISES[name] : name;
+  }
+
   // Finds the most recent logged session for a given plan + day (history
   // is stored newest-first, so the first match wins). Used to pre-fill a
   // freshly-started workout with last time's numbers. Returns null when
@@ -113,7 +122,7 @@
   function findPriorSets(lastSession, flatIndex, exerciseName) {
     if (!lastSession || !Array.isArray(lastSession.exercises)) return null;
     const prev = lastSession.exercises[flatIndex];
-    if (!prev || prev.name !== exerciseName || !Array.isArray(prev.sets)) return null;
+    if (!prev || canonicalExerciseName(prev.name) !== exerciseName || !Array.isArray(prev.sets)) return null;
     return prev.sets;
   }
 
@@ -129,7 +138,8 @@
   // exercise's name to this slot.
   function resolvePriorChoice(prior, optionNames, blockLabel) {
     if (!prior || typeof prior.name !== 'string' || !prior.name) return null;
-    const idx = Array.isArray(optionNames) ? optionNames.indexOf(prior.name) : -1;
+    const canonical = canonicalExerciseName(prior.name);
+    const idx = Array.isArray(optionNames) ? optionNames.indexOf(canonical) : -1;
     if (idx >= 0) return { choice: idx };
     if (prior.blockLabel === blockLabel) return { choice: 'custom', name: prior.name };
     return null;
@@ -147,6 +157,8 @@
 
   return {
     variantTabLabel,
+    canonicalExerciseName,
+    RENAMED_EXERCISES,
     EXPORT_FORMAT_VERSION,
     generateSessionId,
     buildExportPayload,
