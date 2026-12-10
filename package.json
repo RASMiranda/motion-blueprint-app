@@ -1,6 +1,6 @@
 {
   "name": "motion-blueprint-app",
-  "version": "1.8.4",
+  "version": "1.8.5",
   "description": "Offline-first training tracker for Theory of Motion program",
   "private": true,
   "scripts": {
