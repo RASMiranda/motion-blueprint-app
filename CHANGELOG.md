@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.7 (2026-12-10)
+
+### Changed
+- ✅ **Leg Press (heavy)** — removed the DB Bulgarian Split Squat alternative. The exercise now offers Leg Press and Single-leg Leg Press.
+
 ## v1.8.6 (2026-12-10)
 
 ### Fixed
