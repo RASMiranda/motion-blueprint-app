@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.5 (2026-12-10)
+
+### Changed
+- ✅ **Seated Leg Press** — the Day A finisher in Jump, Tendon & Hyrox is now "Leg Press (heavy)" for a normal seated leg press: feet low-to-mid, shoulder-width, full controlled depth, 3-second lowering, no lockout, lower back on the pad. Sets, reps and RPE are unchanged. New alternatives: Single-leg Leg Press and DB Bulgarian Split Squat. Past sessions logged under the old name still pre-fill.
+
 ## v1.8.4 (2026-12-04)
 
 ### Fixed
