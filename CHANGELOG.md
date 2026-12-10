@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.6 (2026-12-10)
+
+### Fixed
+- ✅ **Leg Press demo** — the Leg Press (heavy) and Single-leg Leg Press tabs now show a horizontal/seated leg press demo instead of the 45-degree leg press video.
+
 ## v1.8.5 (2026-12-10)
 
 ### Changed
